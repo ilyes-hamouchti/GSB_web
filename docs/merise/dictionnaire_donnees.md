@@ -41,8 +41,8 @@ Tables de référence simples (`id`, `libelle`). `statut_commande` ajoute `ordre
 | actif | TINYINT(1) | défaut 1 | |
 | date_ajout | DATETIME | défaut CURRENT_TIMESTAMP | |
 | statut | VARCHAR(50) | nullable | Libellé libre affiché ("Disponible", "Rupture de stock"...) |
-| id_categorie | INT | FK, NOT NULL | |
-| id_fournisseur | INT | FK, NOT NULL | |
+| id_categorie | INT | FK → categorie, NOT NULL | |
+| id_fournisseur | INT | FK → fournisseur, NOT NULL | |
 
 ## commande / conserver / statut
 
@@ -69,7 +69,7 @@ Simulation uniquement (aucune vraie transaction bancaire). methode (ENUM carte_s
 
 ## avis
 
-id_produit + id_utilisateur (`UNIQUE` ensemble), note (`CHECK BETWEEN 1 AND 5`), commentaire, statut_moderation (ENUM en_attente/approuve/rejete), date_avis.
+id_avis (PK, clé auto-incrémentée), id_produit + id_utilisateur (FK, `UNIQUE` ensemble — un seul avis par client et par produit, distinct de la PK), note (`CHECK BETWEEN 1 AND 5`), commentaire, statut_moderation (ENUM en_attente/approuve/rejete), date_avis.
 
 ## wishlist
 
