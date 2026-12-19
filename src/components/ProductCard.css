@@ -114,3 +114,15 @@
 .product-card__details:hover {
   background: #eef7f6;
 }
+
+.product-card__rupture {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #b42318;
+  margin: 0.2rem 0 0;
+}
+
+.product-card__add:disabled {
+  background: #c7ccd1;
+  cursor: not-allowed;
+}

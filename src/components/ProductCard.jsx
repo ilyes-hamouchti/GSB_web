@@ -2,11 +2,10 @@ import { Pill } from 'lucide-react';
 import { Link } from 'react-router';
 import './ProductCard.css';
 
-const TVA = 0.021; // taux de TVA des médicaments remboursables
-
 function ProductCard({ produit, onAjouter }) {
-    const { id, nom, categorie, description, prixHT, image } = produit;
-    const prixTTC = prixHT * (1 + TVA);
+    const { id, nom, categorie, description, prixHT, image, tauxTva, disponible } = produit;
+    const prixTTC = prixHT * (1 + (tauxTva ?? 0.20));
+    const rupture = disponible === false;
 
     return (
         <article className="product-card">
@@ -29,8 +28,10 @@ function ProductCard({ produit, onAjouter }) {
                     <span className="product-card__ttc">TTC</span>
                 </p>
 
+                {rupture && <p className="product-card__rupture">Rupture de stock</p>}
+
                 <div className="product-card__actions">
-                    <button type="button" className="product-card__add" onClick={onAjouter}>
+                    <button type="button" className="product-card__add" onClick={onAjouter} disabled={rupture}>
                         Ajouter au panier
                     </button>
                     <Link className="product-card__details" to={`/details/${id}`}>

@@ -1,16 +1,40 @@
 import { useState } from 'react'
-import { Link } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import './Login.css'
 import Logo from '../../assets/logo-GSB.png';
 import { ClipboardList, ShieldCheck, Package, ArrowRight } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext.js';
 
 function Login() {
-    
+
     const [message, setMessage] = useState('');
+    const [enCours, setEnCours] = useState(false);
+    const { connecter } = useAuth();
+    const navigate = useNavigate();
+    const location = useLocation();
 
     const handleLogin = async (e) => {
         e.preventDefault();
-        setMessage('La connexion n’est pas encore reliée à un service d’authentification. Aucune donnée n’a été envoyée.');
+        setMessage('');
+        setEnCours(true);
+
+        const formulaire = new FormData(e.target);
+        const email = formulaire.get('email');
+        const motDePasse = formulaire.get('password');
+
+        try {
+            await connecter(email, motDePasse);
+            const destination = location.state?.depuis || '/';
+            navigate(destination, { replace: true });
+        } catch (erreur) {
+            // Message volontairement générique (voir AUTH-04) : ne jamais indiquer
+            // si c'est l'email ou le mot de passe qui est erroné, ni si le compte existe.
+            setMessage(erreur.statut === 429
+                ? 'Trop de tentatives. Réessayez dans quelques minutes.'
+                : (erreur.message || 'Connexion impossible. Vérifiez vos identifiants.'));
+        } finally {
+            setEnCours(false);
+        }
     };
 
     return (
@@ -43,6 +67,7 @@ function Login() {
                             <div className="form-email">
                                 <input
                                     type="email"
+                                    name="email"
                                     className="form-control login-input"
                                     id="email"
                                     placeholder="prenom.nom@exemple.fr"
@@ -51,10 +76,11 @@ function Login() {
                                 />
                                 <label htmlFor="email" className="text-muted">Email</label>
                             </div>
-                
+
                             <div className="form-password">
                                 <input
                                     type="password"
+                                    name="password"
                                     className="login-password"
                                     id="password"
                                     placeholder="Mot de passe"
@@ -64,15 +90,16 @@ function Login() {
                                 <label htmlFor="password" className="text-muted">Mot de passe</label>
                             </div>
 
-                            <button type="submit" className="login-submit-btn">
-                                Essayer la connexion <ArrowRight color="#fff" />
+                            <button type="submit" className="login-submit-btn" disabled={enCours}>
+                                {enCours ? 'Connexion…' : 'Se connecter'} <ArrowRight color="#fff" />
                             </button>
                         </form>
 
-                        {message && <p className="login-status" role="status">{message}</p>}
+                        {message && <p className="login-status" role="alert">{message}</p>}
                         <p className="login-info">
-                            Démonstration : aucun compte réel n’est connecté. Vous pouvez consulter les informations
-                            et commentaires locaux sur la page <Link to="/compte">Mon compte</Link>.
+                            Accès réservé : les comptes sont créés par un administrateur GSB.
+                            Pas encore de compte ? Contactez votre administrateur, ou consultez
+                            la page <Link to="/compte">Mon compte</Link> une fois connecté.
                         </p>
                     </div>
                 </div>

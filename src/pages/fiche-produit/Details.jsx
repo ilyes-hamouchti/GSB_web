@@ -1,21 +1,43 @@
 import { Link, useParams } from 'react-router';
-import { ChevronLeft, Minus, Pill, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { ChevronLeft, Minus, Pill, Plus, Star } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import './Details.css';
 import Header from '../../components/Header.jsx';
 import Footer from '../../components/Footer.jsx';
 import { useCart } from '../../context/useCart.js';
-import { produits } from '../../data/produits.js';
-
-const TVA = 0.021;
+import { obtenirProduit } from '../../api/produits.js';
 
 function Details() {
     const { id } = useParams();
-    const produit = produits.find((item) => String(item.id) === id);
+    const [produit, setProduit] = useState(null);
+    const [chargement, setChargement] = useState(true);
+    const [erreur, setErreur] = useState('');
     const [quantite, setQuantite] = useState(1);
     const { ajouterProduit } = useCart();
 
-    if (!produit) {
+    useEffect(() => {
+        let annule = false;
+        setChargement(true);
+        obtenirProduit(id)
+            .then((donnees) => { if (!annule) setProduit(donnees); })
+            .catch((err) => { if (!annule) setErreur(err.message || 'Produit introuvable.'); })
+            .finally(() => { if (!annule) setChargement(false); });
+        return () => { annule = true; };
+    }, [id]);
+
+    if (chargement) {
+        return (
+            <>
+                <Header />
+                <main className="details__container">
+                    <p>Chargement…</p>
+                </main>
+                <Footer />
+            </>
+        );
+    }
+
+    if (erreur || !produit) {
         return (
             <>
                 <Header />
@@ -28,14 +50,13 @@ function Details() {
         );
     }
 
-    const prixTTC = produit.prixHT * (1 + TVA);
+    const prixTTC = produit.prixHT * (1 + (produit.tauxTva ?? 0.20));
+    const rupture = produit.disponible === false;
     const informations = [
-        ['Substance active', produit.substance],
-        ['Dosage', produit.dosage],
-        ['Forme', produit.forme],
-        ['Conditionnement', produit.conditionnement],
+        ['Catégorie', produit.categorie],
         ['Fournisseur', produit.fournisseur],
         ['Référence', produit.reference],
+        ['Stock disponible', typeof produit.stock === 'number' ? `${produit.stock} unité(s)` : undefined],
     ];
 
     return (
@@ -68,6 +89,8 @@ function Details() {
                             <span className="details__ttc">TTC</span>
                         </p>
 
+                        {rupture && <p className="product-card__rupture">Rupture de stock</p>}
+
                         <div className="details__actions">
                             <div className="quantite" aria-label="Quantité">
                                 <button
@@ -90,6 +113,7 @@ function Details() {
                                 type="button"
                                 className="details__add"
                                 onClick={() => ajouterProduit(produit, quantite)}
+                                disabled={rupture}
                             >
                                 Ajouter au panier
                             </button>
@@ -108,6 +132,25 @@ function Details() {
                                 </tbody>
                             </table>
                         </section>
+
+                        {produit.avis?.length > 0 && (
+                            <section className="details__info" aria-labelledby="product-avis-title">
+                                <h2 id="product-avis-title">Avis clients</h2>
+                                <ul className="details__avis-list">
+                                    {produit.avis.map((a, index) => (
+                                        <li key={index}>
+                                            <strong>
+                                                {Array.from({ length: a.note }).map((_, i) => (
+                                                    <Star key={i} size={14} fill="#f5a623" color="#f5a623" />
+                                                ))}
+                                            </strong>
+                                            <span>{a.commentaire}</span>
+                                            <em>{a.prenom} {a.nom?.charAt(0)}.</em>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </section>
+                        )}
                     </div>
                 </div>
             </main>
