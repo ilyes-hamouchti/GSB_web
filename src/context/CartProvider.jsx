@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CartContext } from './CartContext.js';
 import { useAuth } from './AuthContext.js';
 import { obtenirPanierServeur, definirLignePanier, viderPanierServeur } from '../api/panier.js';
@@ -75,10 +75,6 @@ export function CartProvider({ children }) {
     const [commandesServeur, setCommandesServeur] = useState([]);
     const { commandes: commandesLocales, erreur: erreurCommandes } = historiqueLocal;
 
-    // Garde le panier local « invité » en mémoire pendant la transition,
-    // pour pouvoir le transférer au serveur juste après la connexion.
-    const panierInviteAuMomentDeLaConnexion = useRef(null);
-
     async function rafraichirPanierServeur() {
         const reponse = await obtenirPanierServeur();
         setItems(reponse.lignes.map(adapterLigneServeur));
@@ -95,9 +91,7 @@ export function CartProvider({ children }) {
             setChargementPanier(true);
             setErreurPanier('');
             try {
-                const panierInvite = panierInviteAuMomentDeLaConnexion.current ?? items;
-                panierInviteAuMomentDeLaConnexion.current = null;
-
+                const panierInvite = items;
                 const reponse = await obtenirPanierServeur();
                 const lignesServeur = reponse.lignes.map(adapterLigneServeur);
 

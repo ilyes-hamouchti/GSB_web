@@ -27,6 +27,13 @@ export async function creerCompte(req, res, next) {
 
     res.status(201).json({ id_utilisateur: resultat.insertId });
   } catch (error) {
+    // Filet de sécurité derrière la vérification préalable : si deux
+    // créations concurrentes passent toutes les deux le SELECT ci-dessus,
+    // la contrainte UNIQUE sur `email` (voir database/07_...) fait échouer
+    // la seconde avec ER_DUP_ENTRY plutôt que de créer un doublon.
+    if (error?.code === 'ER_DUP_ENTRY') {
+      return next(new AppError('Un compte existe déjà avec cet email.', 409, 'EMAIL_DEJA_UTILISE'));
+    }
     next(error);
   }
 }

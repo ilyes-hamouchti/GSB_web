@@ -13,6 +13,16 @@ const DUREE_VERROUILLAGE_MINUTES = 15;
 // mot de passe qui est incorrect, ni si le compte existe.
 const MESSAGE_ECHEC_GENERIQUE = 'Identifiants incorrects.';
 
+// Hash bcrypt « factice » utilisé quand l'email n'existe pas, pour que
+// bcrypt.compare() soit TOUJOURS exécuté (même travail, même durée)
+// que l'email existe ou non. Sans ça, une requête sur un email inconnu
+// répond en quelques millisecondes (un SELECT) alors qu'une requête
+// sur un email existant attend ~100 ms (le coût de bcrypt) : un
+// attaquant peut deviner quels emails ont un compte rien qu'en
+// mesurant le temps de réponse, malgré le message d'erreur identique.
+// Trouvé lors de la relecture de sécurité du 19/12/2026.
+const HACHE_FACTICE_PROMESSE = bcrypt.hash(crypto.randomBytes(32).toString('hex'), 12);
+
 async function enregistrerLog(idUtilisateur, action, details, req) {
   try {
     await pool.execute(
@@ -38,6 +48,9 @@ export async function connexion(req, res, next) {
     const utilisateur = lignes[0];
 
     if (!utilisateur) {
+      // Même travail qu'une comparaison réelle, pour ne pas laisser le
+      // temps de réponse révéler que cet email n'a pas de compte.
+      await bcrypt.compare(motDePasse, await HACHE_FACTICE_PROMESSE);
       await enregistrerLog(null, 'connexion_echouee', `email inconnu`, req);
       throw new AppError(MESSAGE_ECHEC_GENERIQUE, 401, 'IDENTIFIANTS_INVALIDES');
     }

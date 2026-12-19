@@ -8,7 +8,8 @@ MariaDB/MySQL. Ordre d'exécution :
 4. `04_seeds_materiel_medical.sql` — stocks de départ et produits/codes promo de démonstration (aucune donnée sensible).
 5. `05_auth_securite.sql` — colonnes de blocage de compte, réinitialisation de mot de passe, dernière connexion.
 6. `06_index_recherche.sql` — index FULLTEXT pour la recherche produit.
-7. `npm install && npm run seed` (dans ce dossier) — crée les comptes utilisateurs de démo. Les mots de passe sont lus depuis `.env` (copier `.env.example`) et hachés avec bcrypt : ils ne sont **jamais** écrits en clair dans un fichier versionné, puisque ce dépôt est public.
+7. `07_contrainte_email_unique.sql` — ajoute la contrainte d'unicité manquante sur `utilisateur.email` (trouvée lors d'une relecture de sécurité : sans elle, `seed.js` duplique le compte admin à chaque exécution au lieu de le mettre à jour, voir le commentaire en tête de ce fichier).
+8. `npm install && npm run seed` (dans ce dossier) — crée les comptes utilisateurs de démo. Les mots de passe sont lus depuis `.env` (copier `.env.example`) et hachés avec bcrypt : ils ne sont **jamais** écrits en clair dans un fichier versionné, puisque ce dépôt est public.
 
 **Important** : toujours exécuter les fichiers `.sql` avec `--default-character-set=utf8mb4`, sans quoi le client `mysql` utilise un charset par défaut qui corrompt les accents (testé : "Blouse à usage unique" devient "Blouse Ã  usage unique" sans ce réglage, alors que les fichiers sont bien en UTF-8).
 
@@ -20,12 +21,13 @@ mysql -u root -p --default-character-set=utf8mb4 gsb_boutique < 03_triggers.sql
 mysql -u root -p --default-character-set=utf8mb4 gsb_boutique < 04_seeds_materiel_medical.sql
 mysql -u root -p --default-character-set=utf8mb4 gsb_boutique < 05_auth_securite.sql
 mysql -u root -p --default-character-set=utf8mb4 gsb_boutique < 06_index_recherche.sql
+mysql -u root -p --default-character-set=utf8mb4 gsb_boutique < 07_contrainte_email_unique.sql
 
 cp .env.example .env   # puis éditer .env
 npm install
 npm run seed
 ```
 
-Ces 6 scripts et le seed ont été testés de bout en bout (schéma, triggers de stock, API) pendant le développement.
+Ces 7 scripts et le seed ont été testés de bout en bout (schéma, triggers de stock, API, relance du seed) pendant le développement.
 
 Voir `docs/merise/` pour le MCD, le MLD et le dictionnaire de données.
