@@ -15,6 +15,7 @@ import produitsRoutes from './routes/produits.routes.js';
 import panierRoutes from './routes/panier.routes.js';
 import commandesRoutes from './routes/commandes.routes.js';
 import rgpdRoutes from './routes/rgpd.routes.js';
+import adressesRoutes from './routes/adresses.routes.js';
 
 const app = express();
 
@@ -52,6 +53,7 @@ app.use('/api/produits', produitsRoutes);
 app.use('/api/panier', panierRoutes);
 app.use('/api/commandes', commandesRoutes);
 app.use('/api/rgpd', rgpdRoutes);
+app.use('/api/adresses', adressesRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ erreur: 'Route introuvable.', code: 'NON_TROUVE' });
